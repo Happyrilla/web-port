@@ -2,6 +2,7 @@
 <html lang="en-us">
 
 <head>
+    <base href="./">
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Unity WebGL Player | R.E.P.O</title>
@@ -29,6 +30,7 @@
 
 <body>
     <div id="loading-text" style="color: black; font-family: cursive; font-size: 48px; text-align: center; margin-top: 20px;">LOADING...</div>
+    <progress id="loading-progress" max="100" value="0" style="display: block; width: 50%; margin: 20px auto;"></progress>
     <div id="unity-container" class="unity-desktop" hidden>
         <canvas id="unity-canvas" tabindex="-1"></canvas>
         <div id="unity-loading-bar">
@@ -46,6 +48,14 @@
         var progressBarFull = document.querySelector("#unity-progress-bar-full");
         var fullscreenButton = document.querySelector("#unity-fullscreen-button");
         var warningBanner = document.querySelector("#unity-warning");
+        var mergedParts = 0;
+        var totalMergedParts = 19;
+
+        function updateLoadingStatus(message, progress) {
+            console.log("[R.E.P.O] " + message);
+            document.getElementById("loading-text").textContent = message;
+            document.getElementById("loading-progress").value = progress;
+        }
 
         function unityShowBanner(msg, type) {
             function updateBannerVisibility() {
@@ -76,8 +86,13 @@
                         resolve(mergedFileUrl);
                         return;
                     }
-                    fetch(fileParts[index]).then((response) => response.arrayBuffer()).then((data) => {
+                    fetch(fileParts[index]).then((response) => {
+                        if (!response.ok) throw new Error("Could not download " + fileParts[index] + " (" + response.status + ")");
+                        return response.arrayBuffer();
+                    }).then((data) => {
                         buffers.push(data);
+                        mergedParts++;
+                        updateLoadingStatus("Game data loaded " + mergedParts + "/" + totalMergedParts + " parts", (mergedParts / totalMergedParts) * 100);
                         fetchPart(index + 1);
                     }).catch(reject);
                 }
@@ -96,6 +111,7 @@
             mergeFiles(getParts("Build/NewestBuild.wasm.gz", 1, 3)),
             mergeFiles(getParts("Build/NewestBuild.data.gz", 1, 16))
         ]).then(([wasmUrl, dataUrl]) => {
+            updateLoadingStatus("Game data complete. Starting Unity...", 100);
             container.hidden = false;
             var buildUrl = "Build";
             var loaderUrl = buildUrl + "/NewestBuild.loader.js";
@@ -131,14 +147,23 @@
             script.onload = () => {
                 createUnityInstance(canvas, config, (progress) => {
                     progressBarFull.style.width = 100 * progress + "%";
+                    updateLoadingStatus("Unity loading: " + Math.round(progress * 100) + "%", progress * 100);
                 }).then((unityInstance) => {
                     loadingBar.style.display = "none";
                     document.querySelector("#loading-text").remove();
+                    document.querySelector("#loading-progress").remove();
                 }).catch((message) => {
-                    alert(message);
+                    console.error("[R.E.P.O] Loading failed:", message);
+                    document.getElementById("loading-text").textContent = "Loading failed: " + message;
                 });
             };
+            script.onerror = () => {
+                document.getElementById("loading-text").textContent = "Loading failed: Unity loader could not be downloaded.";
+            };
             document.body.appendChild(script);
+        }).catch((error) => {
+            console.error("[R.E.P.O] Loading failed:", error);
+            document.getElementById("loading-text").textContent = "Loading failed: " + error.message;
         });
     </script>
 </body>

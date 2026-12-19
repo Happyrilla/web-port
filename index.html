@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+<body>
+  <script>
+        const folders = ["baldi-plus", "bendy", "bloodmoney", "cuphead", "deltatraveler", "getting-over-it", "human-expenditure-program", "milkman-karlson", "people-playground", "repo", "slender", "thats-not-my-neighbor", "ultrakill", "undertale-yellow"];
+        folders.forEach(name => {
+          document.body.appendChild(document.createElement('br'));
+          const a = document.createElement('a');
+          a.textContent = name;
+          a.href = `./${name}`
+          document.body.appendChild(a);
+        });
+  </script>
+</body>
+</html>
