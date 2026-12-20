@@ -30,6 +30,13 @@
         
         // full screen the game ----------------------------------------------------------
         function applycanvasmode() {
+            const gameCanvas = document.querySelector("#GameCanvas");
+            const gameVideo = document.querySelector("#GameVideo");
+            const upperCanvas = document.querySelector("#UpperCanvas");
+            if (!gameCanvas || !gameVideo || !upperCanvas) {
+                return;
+            }
+
             let w = 0;
             let h = 0;
             let maxW = window.innerWidth;
@@ -41,12 +48,14 @@
                 w = maxW;
                 h = Math.floor((maxW / 4) * 3);
             }
-            document.querySelector("#GameCanvas").style.width = w + "px";
-            document.querySelector("#GameCanvas").style.height = h + "px";
-            document.querySelector("#GameVideo").style.width = w + "px";
-            document.querySelector("#GameVideo").style.height = h + "px";
-            document.querySelector("#UpperCanvas").style.width = w + "px";
-            document.querySelector("#UpperCanvas").style.height = h + "px";
+            gameCanvas.style.width = w + "px";
+            gameCanvas.style.height = h + "px";
+            gameVideo.style.width = w + "px";
+            gameVideo.style.height = h + "px";
+            gameVideo.style.pointerEvents = "none";
+            upperCanvas.style.width = w + "px";
+            upperCanvas.style.height = h + "px";
+            upperCanvas.style.pointerEvents = "none";
         }
         setInterval(applycanvasmode, 100);
 
