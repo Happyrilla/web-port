@@ -33,6 +33,7 @@
             const gameCanvas = document.querySelector("#GameCanvas");
             const gameVideo = document.querySelector("#GameVideo");
             const upperCanvas = document.querySelector("#UpperCanvas");
+            const errorPrinter = document.querySelector("#ErrorPrinter");
             if (!gameCanvas || !gameVideo || !upperCanvas) {
                 return;
             }
@@ -56,6 +57,9 @@
             upperCanvas.style.width = w + "px";
             upperCanvas.style.height = h + "px";
             upperCanvas.style.pointerEvents = "none";
+            if (errorPrinter) {
+                errorPrinter.style.pointerEvents = "none";
+            }
         }
         setInterval(applycanvasmode, 100);
 
