@@ -97,7 +97,7 @@
 
         function getParts(file, count) {
             let parts = [];
-            for (let i = 1; i <= count; i++) parts.push(file + ".part" + i + "?v=testmode-v5");
+            for (let i = 1; i <= count; i++) parts.push(file + ".part" + i);
             return parts;
         }
 
@@ -113,7 +113,7 @@ setInterval(() => {
 }, 1000);
 
             createUnityInstance(canvas, {
-                arguments: ["-testMode"],
+                arguments: [],
                 dataUrl: dataUrl,
                 frameworkUrl: "Build/DELTAWEBGL.framework.js.unityweb",
                 codeUrl: wasmUrl,
